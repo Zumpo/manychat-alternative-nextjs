@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { Chat } from 'chat';
 import { createMemoryState } from '@chat-adapter/state-memory';
-import { createZumpoAdapter } from '@zumpo/chat-sdk-adapter';
+import { createZumpoAdapter, type ChatMessage } from '@zumpo/chat-sdk-adapter';
 import { ZumpoClient } from '@zumpo/sdk';
 
 const KEYWORD = (process.env.COMMENT_TRIGGER_KEYWORD ?? 'GUIDE').toLowerCase();
@@ -63,10 +62,10 @@ export function createGrowthBot() {
     },
   });
 
-  const bot = new Chat({ userName: 'growth-bot', adapters: { zumpo }, state: createMemoryState() });
-
-  // 2. Click-to-WhatsApp (ctwa_clid) ad attribution + CRM lead sync
-  bot.onNewMessage(/.*/, async (thread, message) => {
+  // Use the adapter's typed webhook contract for these text-only replies.
+  const state = createMemoryState();
+  const connected = state.connect();
+  async function reply(threadId: string, message: ChatMessage) {
     const referral = message.raw.metadata?.referral;
     if (referral?.ctwa_clid) {
       await client.whatsapp.sendWhatsAppConversion({
@@ -81,13 +80,36 @@ export function createGrowthBot() {
         senderId: message.raw.senderId, name: message.raw.senderName,
         phone: message.raw.sender?.phoneNumber, source: 'ctwa-ad', ctwaClid: referral.ctwa_clid,
       });
-      await thread.post(`Welcome! Thanks for reaching out from "${referral.headline ?? 'our ad'}".`);
+      await zumpo.postMessage(threadId, `Welcome! Thanks for reaching out from "${referral.headline ?? 'our ad'}".`);
       return;
     }
-    await thread.post(`Thanks for messaging us on ${message.raw.platform}! A teammate will reply shortly.`);
-  });
+    await zumpo.postMessage(threadId, `Thanks for messaging us on ${message.raw.platform}! A teammate will reply shortly.`);
+  }
 
-  return bot;
+  const ready = zumpo.initialize({
+    async processMessage(_adapter, threadId, incoming) {
+      const message = typeof incoming === 'function' ? await incoming() : incoming;
+      if (message.author.isMe || message.author.isBot) return;
+      await connected;
+      const id = `handled:${threadId}:${message.id}`;
+      // Redelivered events can race while the first reply is still in flight.
+      if (!(await state.setIfNotExists(id, true, 300_000))) return;
+      try {
+        await reply(threadId, message);
+      } catch (error) {
+        await state.delete(id);
+        throw error;
+      }
+    },
+  });
+  return {
+    webhooks: {
+      async zumpo(request: Request) {
+        await ready;
+        return zumpo.handleWebhook(request);
+      },
+    },
+  };
 }
 
 let cachedBot: ReturnType<typeof createGrowthBot> | undefined;

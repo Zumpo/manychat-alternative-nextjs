@@ -2,9 +2,13 @@
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FZumpo%2Fmanychat-alternative-nextjs&env=ZUMPO_API_KEY,ZUMPO_WEBHOOK_SECRET,ZUMPO_PROFILE_ID,ZUMPO_CRM_ACCOUNT_ID&envDescription=Your%20Zumpo%20API%20credentials%20and%20profile%20ID&envLink=https%3A%2F%2Fdocs.zumpo.io)
 
-Own your Instagram DM automation, Click-to-WhatsApp (`ctwa_clid`) ad attribution, and CRM lead sync in **~55 lines of TypeScript** with zero per-subscriber SaaS tax.
+Own your Instagram DM automation, Click-to-WhatsApp (`ctwa_clid`) ad attribution, and CRM lead sync in a Next.js application.
 
-Built on Next.js App Router, [`@zumpo/chat-sdk-adapter`](https://docs.zumpo.io), [Chat SDK](https://chat-sdk.dev), and [`@zumpo/sdk`](https://docs.zumpo.io).
+Built on Next.js App Router, [`@zumpo/chat-sdk-adapter`](https://docs.zumpo.io), the Chat SDK in-memory state adapter, and [`@zumpo/sdk`](https://docs.zumpo.io).
+
+[Try the interactive demo](https://comment-to-dm-lab.vercel.app/). It uses sample events in your browser and does not send messages.
+
+The webhook uses the Zumpo adapter's typed message handler. It suppresses duplicate inbound messages for five minutes per process. Use shared storage if you need deduplication across serverless instances.
 
 ## What It Does
 

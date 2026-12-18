@@ -41,7 +41,7 @@ export default function HomePage() {
       </h1>
       <p style={{ color: '#9ca3af', fontSize: 16, lineHeight: 1.6, marginBottom: 32 }}>
         Instagram Comment Keyword to Private DM, Click-to-WhatsApp (<code>ctwa_clid</code>) ad
-        attribution, and automatic CRM lead sync in ~55 lines of TypeScript.
+        attribution, and automatic CRM lead sync in TypeScript.
       </p>
 
       <section
