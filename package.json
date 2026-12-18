@@ -1,0 +1,31 @@
+{
+  "name": "manychat-alternative-nextjs",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Open-source ManyChat alternative built with Next.js App Router, @zumpo/chat-sdk-adapter, and @zumpo/sdk: Instagram comment-to-DM, Click-to-WhatsApp attribution, and CRM lead sync.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@chat-adapter/state-memory": "^4.0.0",
+    "@zumpo/chat-sdk-adapter": "^0.2.0",
+    "@zumpo/sdk": "^0.4.0",
+    "chat": "^4.0.0",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.3"
+  }
+}
